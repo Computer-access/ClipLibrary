@@ -1,0 +1,335 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Clip Library\n"
+"Language: kn\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "&Add to the clipboard\tCtrl+Shift+C"
+msgstr "ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ಸೇರಿಸಿ (&A)\tCtrl+Shift+C"
+
+msgid "&Copy\tCtrl+C"
+msgstr "ನಕಲಿಸಿ (&C)\tCtrl+C"
+
+msgid "&Delete\tDelete"
+msgstr "ಅಳಿಸಿ (&D)\tDelete"
+
+msgid "&Edit...\tF2"
+msgstr "ಸಂಪಾದಿಸಿ (&E)...\tF2"
+
+msgid "&Export to a file..."
+msgstr "ಫೈಲ್‌ಗೆ ರಫ್ತು ಮಾಡಿ (&E)..."
+
+msgid "&Full text:"
+msgstr "ಪೂರ್ಣ ಪಠ್ಯ (&F):"
+
+msgid "&Group (choose one, or type a new name):"
+msgstr "ಗುಂಪು (&G) (ಒಂದನ್ನು ಆರಿಸಿ, ಅಥವಾ ಹೊಸ ಹೆಸರು ಟೈಪ್ ಮಾಡಿ):"
+
+msgid "&Groups:"
+msgstr "ಗುಂಪುಗಳು (&G):"
+
+msgid "&Import from a file..."
+msgstr "ಫೈಲ್‌ನಿಂದ ಆಮದು ಮಾಡಿ (&I)..."
+
+msgid "&Items:"
+msgstr "ಐಟಂಗಳು (&I):"
+
+msgid "&Keep the history when NVDA restarts"
+msgstr "NVDA ಮರುಪ್ರಾರಂಭವಾದಾಗಲೂ ಇತಿಹಾಸವನ್ನು ಉಳಿಸಿಕೊಳ್ಳಿ (&K)"
+
+msgid "&Library"
+msgstr "ಲೈಬ್ರರಿ (&L)"
+
+msgid "&lower case"
+msgstr "ಸಣ್ಣ ಅಕ್ಷರಗಳು (&L) (lower case)"
+
+msgid "&Manage groups...\tCtrl+G"
+msgstr "ಗುಂಪುಗಳನ್ನು ನಿರ್ವಹಿಸಿ (&M)...\tCtrl+G"
+
+msgid "&Name (optional):"
+msgstr "ಹೆಸರು (&N) (ಐಚ್ಛಿಕ):"
+
+msgid "&New group...\tCtrl+N"
+msgstr "ಹೊಸ ಗುಂಪು (&N)...\tCtrl+N"
+
+msgid "&New item...\tCtrl+N"
+msgstr "ಹೊಸ ಐಟಂ (&N)...\tCtrl+N"
+
+msgid "&Paste\tEnter"
+msgstr "ಅಂಟಿಸಿ (&P)\tEnter"
+
+msgid "&Pause recording copied text"
+msgstr "ನಕಲಿಸಿದ ಪಠ್ಯ ದಾಖಲಿಸುವುದನ್ನು ತಡೆಹಿಡಿಯಿರಿ (&P)"
+
+msgid "&Read the full text\tSpace"
+msgstr "ಪೂರ್ಣ ಪಠ್ಯ ಓದಿ (&R)\tSpace"
+
+msgid "&Record copied text in the history"
+msgstr "ನಕಲಿಸಿದ ಪಠ್ಯವನ್ನು ಇತಿಹಾಸದಲ್ಲಿ ದಾಖಲಿಸಿ (&R)"
+
+msgid "&Rename...\tF2"
+msgstr "ಮರುಹೆಸರಿಸಿ (&R)...\tF2"
+
+msgid "&Resume recording copied text"
+msgstr "ನಕಲಿಸಿದ ಪಠ್ಯ ದಾಖಲಿಸುವುದನ್ನು ಮುಂದುವರಿಸಿ (&R)"
+
+msgid "&Search:"
+msgstr "ಹುಡುಕಿ (&S):"
+
+msgid "&Settings..."
+msgstr "ಸೆಟ್ಟಿಂಗ್‌ಗಳು (&S)..."
+
+msgid "&Show this group\tEnter"
+msgstr "ಈ ಗುಂಪನ್ನು ತೋರಿಸಿ (&S)\tEnter"
+
+msgid "&Text:"
+msgstr "ಪಠ್ಯ (&T):"
+
+msgid "&Title Case"
+msgstr "ಪದದ ಮೊದಲ ಅಕ್ಷರ ದೊಡ್ಡದು (&T) (Title Case)"
+
+msgid "&Undo delete\tCtrl+Z"
+msgstr "ಅಳಿಸಿದ್ದನ್ನು ಹಿಂಪಡೆಯಿರಿ (&U)\tCtrl+Z"
+
+msgid "&UPPER CASE"
+msgstr "ದೊಡ್ಡ ಅಕ್ಷರಗಳು (&U) (UPPER CASE)"
+
+msgid "added on {when}"
+msgstr "{when} ರಂದು ಸೇರಿಸಲಾಗಿದೆ"
+
+msgid "Added to the clipboard"
+msgstr "ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ಸೇರಿಸಲಾಗಿದೆ"
+
+msgid "Adds the selected text to the end of the clipboard, so that several pieces can be collected and pasted together"
+msgstr "ಆಯ್ಕೆ ಮಾಡಿದ ಪಠ್ಯವನ್ನು ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ನ ಕೊನೆಗೆ ಸೇರಿಸುತ್ತದೆ, ಹೀಗೆ ಹಲವು ತುಣುಕುಗಳನ್ನು ಸಂಗ್ರಹಿಸಿ ಒಟ್ಟಿಗೆ ಅಂಟಿಸಬಹುದು"
+
+msgid "After pasting, put back what was on the clip&board before"
+msgstr "ಅಂಟಿಸಿದ ನಂತರ, ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿ ಮೊದಲಿದ್ದುದನ್ನು ಮರಳಿ ಇಡಿ (&B)"
+
+msgid "All items ({count})"
+msgstr "ಎಲ್ಲಾ ಐಟಂಗಳು ({count})"
+
+msgid "Ask before &deleting an item"
+msgstr "ಐಟಂ ಅಳಿಸುವ ಮೊದಲು ಕೇಳಿ (&D)"
+
+msgid "C&lear the history..."
+msgstr "ಇತಿಹಾಸವನ್ನು ತೆರವುಗೊಳಿಸಿ (&L)..."
+
+msgid "Characters of each item shown in the &list:"
+msgstr "ಪಟ್ಟಿಯಲ್ಲಿ ಪ್ರತಿ ಐಟಂನ ಎಷ್ಟು ಅಕ್ಷರಗಳು ಕಾಣಿಸಬೇಕು (&L):"
+
+msgid "Clear the history"
+msgstr "ಇತಿಹಾಸ ತೆರವುಗೊಳಿಸಿ"
+
+msgid "Clip &Library..."
+msgstr "ಕ್ಲಿಪ್ ಲೈಬ್ರರಿ (&L)..."
+
+msgid "Clip Library"
+msgstr "ಕ್ಲಿಪ್ ಲೈಬ್ರರಿ"
+
+msgid "Clip Library is not available on this screen."
+msgstr "ಈ ಪರದೆಯಲ್ಲಿ ಕ್ಲಿಪ್ ಲೈಬ್ರರಿ ಲಭ್ಯವಿಲ್ಲ."
+
+msgid "Clip Library: the library could not be saved. See the NVDA log."
+msgstr "ಕ್ಲಿಪ್ ಲೈಬ್ರರಿ: ಲೈಬ್ರರಿಯನ್ನು ಉಳಿಸಲಾಗಲಿಲ್ಲ. NVDA ಲಾಗ್ ನೋಡಿ."
+
+msgid "Clip Library: the library file was damaged. A copy was kept as library.json.damaged."
+msgstr "ಕ್ಲಿಪ್ ಲೈಬ್ರರಿ: ಲೈಬ್ರರಿ ಫೈಲ್ ಹಾಳಾಗಿತ್ತು. ಅದರ ಪ್ರತಿಯನ್ನು library.json.damaged ಎಂದು ಇಡಲಾಗಿದೆ."
+
+msgid "Close"
+msgstr "ಮುಚ್ಚಿ"
+
+msgid "copied in {app} on {when}"
+msgstr "{when} ರಂದು {app} ನಲ್ಲಿ ನಕಲಿಸಲಾಗಿದೆ"
+
+msgid "Copied to the clipboard"
+msgstr "ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಲಾಗಿದೆ"
+
+msgid "Could not return to the window to paste into. The text is on the clipboard: press Control+V."
+msgstr "ಅಂಟಿಸಬೇಕಾದ ವಿಂಡೋಗೆ ಮರಳಲಾಗಲಿಲ್ಲ. ಪಠ್ಯ ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿದೆ: Control+V ಒತ್ತಿ."
+
+msgid "Delete all {count} items of the history? Items saved in groups are kept."
+msgstr "ಇತಿಹಾಸದ ಎಲ್ಲಾ {count} ಐಟಂಗಳನ್ನು ಅಳಿಸಬೇಕೆ? ಗುಂಪುಗಳಲ್ಲಿ ಉಳಿಸಿದ ಐಟಂಗಳು ಹಾಗೆಯೇ ಇರುತ್ತವೆ."
+
+msgid "Delete group"
+msgstr "ಗುಂಪು ಅಳಿಸಿ"
+
+msgid "Delete item"
+msgstr "ಐಟಂ ಅಳಿಸಿ"
+
+msgid "Delete the group \"{group}\"? Its {count} items are moved to the history."
+msgstr "\"{group}\" ಗುಂಪನ್ನು ಅಳಿಸಬೇಕೆ? ಅದರ {count} ಐಟಂಗಳನ್ನು ಇತಿಹಾಸಕ್ಕೆ ಸರಿಸಲಾಗುತ್ತದೆ."
+
+msgid "Delete this item?\n\n{item}"
+msgstr "ಈ ಐಟಂ ಅಳಿಸಬೇಕೆ?\n\n{item}"
+
+msgid "Deleted. Control+Z brings it back."
+msgstr "ಅಳಿಸಲಾಗಿದೆ. Control+Z ಒತ್ತಿದರೆ ಮರಳಿ ಬರುತ್ತದೆ."
+
+msgid "Deta&ils\tCtrl+I"
+msgstr "ವಿವರಗಳು (&I)\tCtrl+I"
+
+msgid "Do not record text copied in these &programs (names separated by commas):"
+msgstr "ಈ ಪ್ರೋಗ್ರಾಂಗಳಲ್ಲಿ ನಕಲಿಸಿದ ಪಠ್ಯವನ್ನು ದಾಖಲಿಸಬೇಡಿ (&P) (ಹೆಸರುಗಳನ್ನು ಅಲ್ಪವಿರಾಮದಿಂದ ಬೇರ್ಪಡಿಸಿ):"
+
+msgid "Edit item"
+msgstr "ಐಟಂ ಸಂಪಾದಿಸಿ"
+
+msgid "Export the library"
+msgstr "ಲೈಬ್ರರಿಯನ್ನು ರಫ್ತು ಮಾಡಿ"
+
+msgid "Find, organize and paste the text you copied"
+msgstr "ನೀವು ನಕಲಿಸಿದ ಪಠ್ಯವನ್ನು ಹುಡುಕಿ, ವ್ಯವಸ್ಥಿತಗೊಳಿಸಿ ಮತ್ತು ಅಂಟಿಸಿ"
+
+msgid "Groups"
+msgstr "ಗುಂಪುಗಳು"
+
+msgid "has placeholders"
+msgstr "ಪ್ಲೇಸ್‌ಹೋಲ್ಡರ್‌ಗಳಿವೆ"
+
+msgid "History"
+msgstr "ಇತಿಹಾಸ"
+
+msgid "History (not saved)"
+msgstr "ಇತಿಹಾಸ (ಉಳಿಸಿಲ್ಲ)"
+
+msgid "History ({count})"
+msgstr "ಇತಿಹಾಸ ({count})"
+
+msgid "Import into the library"
+msgstr "ಲೈಬ್ರರಿಗೆ ಆಮದು ಮಾಡಿ"
+
+msgid "Import the history of &Clip Manager"
+msgstr "ಕ್ಲಿಪ್ ಮ್ಯಾನೇಜರ್ ಇತಿಹಾಸವನ್ನು ಆಮದು ಮಾಡಿ (&C)"
+
+msgid "Item restored"
+msgstr "ಐಟಂ ಮರಳಿ ಬಂದಿದೆ"
+
+msgid "JSON files (*.json)|*.json"
+msgstr "JSON ಫೈಲ್‌ಗಳು (*.json)|*.json"
+
+msgid "Name of the group:"
+msgstr "ಗುಂಪಿನ ಹೆಸರು:"
+
+msgid "New group"
+msgstr "ಹೊಸ ಗುಂಪು"
+
+msgid "New item"
+msgstr "ಹೊಸ ಐಟಂ"
+
+msgid "No group is selected."
+msgstr "ಯಾವ ಗುಂಪೂ ಆಯ್ಕೆಯಾಗಿಲ್ಲ."
+
+msgid "No item is selected."
+msgstr "ಯಾವ ಐಟಂ ಕೂಡ ಆಯ್ಕೆಯಾಗಿಲ್ಲ."
+
+msgid "No items"
+msgstr "ಯಾವ ಐಟಂಗಳೂ ಇಲ್ಲ"
+
+msgid "No text is selected."
+msgstr "ಯಾವ ಪಠ್ಯವೂ ಆಯ್ಕೆಯಾಗಿಲ್ಲ."
+
+msgid "Nothing to undo"
+msgstr "ಹಿಂಪಡೆಯಲು ಏನೂ ಇಲ್ಲ"
+
+msgid "Number of items to keep in the &history:"
+msgstr "ಇತಿಹಾಸದಲ್ಲಿ ಇಡಬೇಕಾದ ಐಟಂಗಳ ಸಂಖ್ಯೆ (&H):"
+
+msgid "One &line (line breaks become spaces)"
+msgstr "ಒಂದೇ ಸಾಲು (&L) (ಸಾಲು ಬದಲಾವಣೆಗಳು ಸ್ಪೇಸ್ ಆಗುತ್ತವೆ)"
+
+msgid "Opens Clip Library: find, organize and paste the text you copied"
+msgstr "ಕ್ಲಿಪ್ ಲೈಬ್ರರಿ ತೆರೆಯುತ್ತದೆ: ನೀವು ನಕಲಿಸಿದ ಪಠ್ಯವನ್ನು ಹುಡುಕಿ, ವ್ಯವಸ್ಥಿತಗೊಳಿಸಿ ಮತ್ತು ಅಂಟಿಸಿ"
+
+msgid "Paste &as"
+msgstr "ಹೀಗೆ ಅಂಟಿಸಿ (&A)"
+
+msgid "pasted {count} times"
+msgstr "{count} ಬಾರಿ ಅಂಟಿಸಲಾಗಿದೆ"
+
+msgid "Pastes the text that was copied before the last one"
+msgstr "ಕೊನೆಯದಕ್ಕಿಂತ ಹಿಂದೆ ನಕಲಿಸಿದ ಪಠ್ಯವನ್ನು ಅಂಟಿಸುತ್ತದೆ"
+
+msgid "Pauses or resumes recording of copied text, for example while you copy passwords"
+msgstr "ನಕಲಿಸಿದ ಪಠ್ಯ ದಾಖಲಿಸುವುದನ್ನು ತಡೆಹಿಡಿಯುತ್ತದೆ ಅಥವಾ ಮುಂದುವರಿಸುತ್ತದೆ, ಉದಾಹರಣೆಗೆ ಪಾಸ್‌ವರ್ಡ್ ನಕಲಿಸುವಾಗ"
+
+msgid "Pinned"
+msgstr "ಪಿನ್ ಮಾಡಿದವು"
+
+msgid "Please type the text of the item."
+msgstr "ದಯವಿಟ್ಟು ಐಟಂನ ಪಠ್ಯವನ್ನು ಟೈಪ್ ಮಾಡಿ."
+
+msgid "Recording of copied text paused. It starts again when NVDA restarts."
+msgstr "ನಕಲಿಸಿದ ಪಠ್ಯ ದಾಖಲಿಸುವುದನ್ನು ತಡೆಹಿಡಿಯಲಾಗಿದೆ. NVDA ಮರುಪ್ರಾರಂಭವಾದಾಗ ಮತ್ತೆ ಆರಂಭವಾಗುತ್ತದೆ."
+
+msgid "Recording of copied text resumed"
+msgstr "ನಕಲಿಸಿದ ಪಠ್ಯ ದಾಖಲಿಸುವುದು ಮುಂದುವರಿದಿದೆ"
+
+msgid "Rename group"
+msgstr "ಗುಂಪನ್ನು ಮರುಹೆಸರಿಸಿ"
+
+msgid "S&how:"
+msgstr "ತೋರಿಸಿ (&H):"
+
+msgid "Save to &group...\tCtrl+S"
+msgstr "ಗುಂಪಿನಲ್ಲಿ ಉಳಿಸಿ (&G)...\tCtrl+S"
+
+msgid "Save to group"
+msgstr "ಗುಂಪಿನಲ್ಲಿ ಉಳಿಸಿ"
+
+msgid "Saved"
+msgstr "ಉಳಿಸಿದವು"
+
+msgid "Saved in {group}"
+msgstr "{group} ಗುಂಪಿನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ"
+
+msgid "Saves the text on the clipboard in a group of Clip Library"
+msgstr "ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿರುವ ಪಠ್ಯವನ್ನು ಕ್ಲಿಪ್ ಲೈಬ್ರರಿಯ ಒಂದು ಗುಂಪಿನಲ್ಲಿ ಉಳಿಸುತ್ತದೆ"
+
+msgid "The clipboard could not be used. Please try again."
+msgstr "ಕ್ಲಿಪ್‌ಬೋರ್ಡ್ ಬಳಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+
+msgid "The history is empty."
+msgstr "ಇತಿಹಾಸ ಖಾಲಿಯಾಗಿದೆ."
+
+msgid "The library could not be exported.\n\n{error}"
+msgstr "ಲೈಬ್ರರಿಯನ್ನು ರಫ್ತು ಮಾಡಲಾಗಲಿಲ್ಲ.\n\n{error}"
+
+msgid "The window to paste into was closed. The text is on the clipboard."
+msgstr "ಅಂಟಿಸಬೇಕಾದ ವಿಂಡೋ ಮುಚ್ಚಿದೆ. ಪಠ್ಯ ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿದೆ."
+
+msgid "There is no earlier text in the history."
+msgstr "ಇತಿಹಾಸದಲ್ಲಿ ಹಿಂದಿನ ಪಠ್ಯವಿಲ್ಲ."
+
+msgid "There is no text on the clipboard."
+msgstr "ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿ ಪಠ್ಯವಿಲ್ಲ."
+
+msgid "This file could not be imported. It must be a Clip Library export or a Clip Manager history.\n\n{error}"
+msgstr "ಈ ಫೈಲ್ ಆಮದು ಮಾಡಲಾಗಲಿಲ್ಲ. ಅದು ಕ್ಲಿಪ್ ಲೈಬ್ರರಿ ರಫ್ತು ಅಥವಾ ಕ್ಲಿಪ್ ಮ್ಯಾನೇಜರ್ ಇತಿಹಾಸ ಆಗಿರಬೇಕು.\n\n{error}"
+
+msgid "Without &extra spaces and empty lines"
+msgstr "ಹೆಚ್ಚುವರಿ ಸ್ಪೇಸ್ ಮತ್ತು ಖಾಲಿ ಸಾಲುಗಳಿಲ್ಲದೆ (&E)"
+
+msgid "{chars} characters, {lines} lines"
+msgstr "{chars} ಅಕ್ಷರಗಳು, {lines} ಸಾಲುಗಳು"
+
+msgid "{count} items"
+msgstr "{count} ಐಟಂಗಳು"
+
+msgid "{count} items were exported to\n{path}"
+msgstr "{count} ಐಟಂಗಳನ್ನು ಇಲ್ಲಿಗೆ ರಫ್ತು ಮಾಡಲಾಗಿದೆ:\n{path}"
+
+msgid "{count} new items were added. Text that was already in the library was skipped."
+msgstr "{count} ಹೊಸ ಐಟಂಗಳನ್ನು ಸೇರಿಸಲಾಗಿದೆ. ಲೈಬ್ರರಿಯಲ್ಲಿ ಮೊದಲೇ ಇದ್ದ ಪಠ್ಯವನ್ನು ಬಿಡಲಾಗಿದೆ."
+
+msgid "{group}, {count} items"
+msgstr "{group}, {count} ಐಟಂಗಳು"
+
+msgid "{text} (in {group})"
+msgstr "{text} ({group} ಗುಂಪಿನಲ್ಲಿ)"
+
+msgid "{title}: {text}"
+msgstr "{title}: {text}"

@@ -1,0 +1,9 @@
+dist/
+__pycache__/
+*.pyc
+*.nvda-addon
+.venv/
+.idea/
+.vscode/
+Thumbs.db
+desktop.ini

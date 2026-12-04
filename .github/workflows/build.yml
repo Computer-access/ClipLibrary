@@ -1,0 +1,40 @@
+# Builds the add-on on every push; a version tag (v1.1.0) also publishes a release with the
+# .nvda-addon file. An NVDA add-on is a zip file, so there is nothing to code-sign.
+name: Build add-on
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*", "V*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the add-on
+        run: python build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clipLibrary-addon
+          path: dist/*.nvda-addon
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: clipLibrary-addon
+          path: dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.nvda-addon

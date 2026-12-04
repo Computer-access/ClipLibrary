@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clip Library</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<h1>Clip Library</h1>
+<p>Version 1.1.0</p>
+<p>Clip Library keeps the text you copy, lets you save the text you need again in named groups (for example "Addresses", "Replies" or "Code"), find any of it by typing a few words, and paste it straight back into the window where you were working.</p>
+<h2>Credits</h2>
+<ul>
+<li>Clip Library is made by <strong>Dr. Narayan B Raikar</strong>.
+</li>
+<li>The idea of a clipboard history window comes from the <strong>Clip Manager</strong> add-on by Abdalrahmen Maher (Diamond Star). Clip Library is written anew and does not need Clip Manager. It can import the history of Clip Manager.
+</li>
+<li>License: GNU General Public License (see the file COPYING.txt).
+</li></ul>
+<h2>Quick start</h2>
+<ol>
+<li>Copy text as usual with Control+C. Clip Library records it in the <strong>history</strong>.
+</li>
+<li>In the program where you want to paste, press <strong>NVDA+Alt+V</strong>. The Clip Library window opens on the list of items, newest first.
+</li>
+<li>Move to an item with the arrow keys, or just type a few letters: the search starts at once, and you hear how many items are found.
+</li>
+<li>Press <strong>Enter</strong>. The window closes and the text is pasted where you were.
+</li>
+<li>For everything else, press the <strong>Applications key</strong> (or Shift+F10) on an item: all actions are in that menu.
+</li></ol>
+<h2>The Clip Library window</h2>
+<p>The window has these parts, in Tab order:</p>
+<ol>
+<li><strong>Search</strong>: type one or more words. Only the items that contain all of them are shown (in the name, the text or the group name; capital letters do not matter). Press Down arrow to go to the list, or Enter to paste the first item found.
+</li>
+<li><strong>Show</strong>: All items, History, or one of your groups. Each one tells how many items it has.
+</li>
+<li><strong>Items</strong>: the list. Each item reads its name (if it has one), then the start of its text. In "All items", saved items also tell their group.
+</li>
+<li><strong>Full text</strong>: the whole text of the selected item, read-only. Read it with the arrow keys.
+</li>
+<li><strong>Close</strong> button. Escape also closes the window.
+</li></ol>
+<h2>The context menu</h2>
+<p>Press the Applications key or Shift+F10 in the list. Every action also has its own key, shown in the menu:</p>
+<table>
+<tr><th>Menu item</th><th>Key in the list</th><th>What it does</th></tr>
+<tr><td>Paste</td><td>Enter</td><td>Pastes the item where you were working</td></tr>
+<tr><td>Paste as</td><td></td><td>Pastes the item as one line, without extra spaces and empty lines, in UPPER CASE, lower case or Title Case. The item itself does not change</td></tr>
+<tr><td>Copy</td><td>Control+C</td><td>Puts the item on the clipboard only</td></tr>
+<tr><td>Add to the clipboard</td><td>Control+Shift+C</td><td>Adds the item to the end of the clipboard, on a new line</td></tr>
+<tr><td>Read the full text</td><td>Space</td><td>Reads the whole text of the item</td></tr>
+<tr><td>Details</td><td>Control+I</td><td>Tells the group, when and in which program the item was copied, how often it was pasted, and its length</td></tr>
+<tr><td>Save to group</td><td>Control+S</td><td>Saves the item in a group, with a name if you like</td></tr>
+<tr><td>Edit</td><td>F2</td><td>Changes the name, group or text</td></tr>
+<tr><td>Delete</td><td>Delete</td><td>Deletes the item</td></tr>
+<tr><td>Undo delete</td><td>Control+Z</td><td>Brings back the item deleted last</td></tr>
+<tr><td>New item</td><td>Control+N</td><td>Type a new item</td></tr>
+<tr><td>Manage groups</td><td>Control+G</td><td>Opens the list of groups. There, Enter shows the group in the library, Control+N adds a group, F2 renames and Delete deletes it. These are also in its context menu</td></tr>
+<tr><td>Library</td><td></td><td>Import, export, clear the history, pause recording, settings (see below)</td></tr>
+</table>
+<p>Also: <strong>Control+F</strong> goes to the search field, and typing any letter in the list starts a search with that letter.</p>
+<h2>History and groups</h2>
+<ul>
+<li>The <strong>history</strong> is automatic. When it is full (300 items at first), the oldest items are removed.
+</li>
+<li><strong>Groups</strong> keep text for as long as you want. Nothing in a group is ever removed automatically.
+</li>
+<li>To save an item, select it and press <strong>Control+S</strong>. Type a name if you like, for example "Home address". Then choose a group, or type the name of a new group. The last group you used is offered next time.
+</li>
+<li>When a group is deleted, its items go back to the history, so nothing is lost by mistake.
+</li>
+<li>If you copy text that is already in the library, it is not added twice. It just becomes the newest.
+</li></ul>
+<h2>Placeholders in saved text</h2>
+<p>Items saved in a group can contain these words in braces. They are replaced when the item is pasted:</p>
+<ul>
+<li><strong>{date}</strong>: today's date, for example 25-11-2026.
+</li>
+<li><strong>{time}</strong>: the time, for example 14:05.
+</li>
+<li><strong>{cursor}</strong>: after pasting, the cursor is put here. For example, save the text <code>Dear {cursor},</code> and after pasting you can type the name at once.
+</li></ul>
+<p>Placeholders work only in items saved in a group. Text in the history is always pasted exactly as it was copied. Details (Control+I) tells you if an item has placeholders.</p>
+<h2>Collecting several pieces</h2>
+<p>Select some text anywhere and press <strong>NVDA+Alt+C</strong>. It is added to the end of the clipboard, on a new line. Do this for every piece you need, then paste everything at once with Control+V. In the library, Control+Shift+C does the same with an item.</p>
+<h2>The Library submenu</h2>
+<ul>
+<li><strong>Import from a file</strong>: adds the items of a Clip Library export, or of a Clip Manager history file. Text that is already in the same group is skipped, so importing twice does no harm.
+</li>
+<li><strong>Import the history of Clip Manager</strong>: shown only if Clip Manager's history exists. Its pinned items go to the group "Pinned".
+</li>
+<li><strong>Export to a file</strong>: saves the whole library as a JSON file, for a backup or another computer.
+</li>
+<li><strong>Clear the history</strong>: deletes all history items. Saved items in groups stay.
+</li>
+<li><strong>Pause recording copied text</strong> / <strong>Resume recording</strong>.
+</li>
+<li><strong>Settings</strong>.
+</li></ul>
+<h2>Commands</h2>
+<table>
+<tr><th>Command</th><th>Key</th></tr>
+<tr><td>Open Clip Library</td><td>NVDA+Alt+V</td></tr>
+<tr><td>Add the selected text to the clipboard</td><td>NVDA+Alt+C</td></tr>
+<tr><td>Save the clipboard text in a group</td><td>none</td></tr>
+<tr><td>Paste the text copied before the last one</td><td>none</td></tr>
+<tr><td>Pause or resume recording of copied text</td><td>none</td></tr>
+</table>
+<p>To give keys to the other commands or to change these, open the NVDA menu, Preferences, <strong>Input gestures</strong>, category <strong>Clip Library</strong>. Clip Library is also in NVDA's <strong>Tools</strong> menu.</p>
+<h2>Settings</h2>
+<p>NVDA menu, Preferences, Settings, <strong>Clip Library</strong>:</p>
+<ul>
+<li><strong>Record copied text in the history</strong>: on by default.
+</li>
+<li><strong>Number of items to keep in the history</strong>: 300 by default.
+</li>
+<li><strong>Keep the history when NVDA restarts</strong>: on by default. When it is off, only your groups are saved.
+</li>
+<li><strong>After pasting, put back what was on the clipboard before</strong>: off by default. Turn it on if you do not want pasting from the library to replace what you copied last.
+</li>
+<li><strong>Ask before deleting an item</strong>: off by default, because Control+Z brings a deleted item back.
+</li>
+<li><strong>Characters of each item shown in the list</strong>: 150 by default. The full text is always in the Full text field.
+</li>
+<li><strong>Do not record text copied in these programs</strong>: program names separated by commas. Password managers such as KeePass, Bitwarden and 1Password are in the list at first.
+</li></ul>
+<h2>Privacy</h2>
+<ul>
+<li>Text that password managers mark as private is never recorded, whatever the settings.
+</li>
+<li>Nothing is recorded on the Windows sign-in screen and other secure screens.
+</li>
+<li>Use the Pause command while you copy something you do not want to keep. Recording starts again when NVDA restarts.
+</li>
+<li>The library is the file clipLibrary\library.json in your NVDA user configuration folder. It never leaves your computer.
+</li></ul>
+<h2>If something goes wrong</h2>
+<ul>
+<li>If the window you were in was closed, the text stays on the clipboard: paste it with Control+V where you want.
+</li>
+<li>If the library file is ever damaged, Clip Library tells you, keeps the damaged file as library.json.damaged and starts with an empty library.
+</li>
+<li>Open the NVDA log (NVDA+F1) and look for lines with "Clip Library".
+</li></ul>
+<h2>Changes</h2>
+<h3>1.1.0</h3>
+<ul>
+<li>All actions moved from the rows of buttons into the context menu of the list, each with its own key. The groups window works the same way.
+</li>
+<li>New: Paste as (one line, without extra spaces, UPPER, lower and Title Case).
+</li>
+<li>New: Add to the clipboard, and NVDA+Alt+C to collect selected text from anywhere.
+</li>
+<li>New: placeholders {date}, {time} and {cursor} in saved items.
+</li>
+<li>New: Space reads the full text, Control+I tells the details, Control+Z brings back a deleted item.
+</li>
+<li>"Ask before deleting an item" is now off at first.
+</li></ul>
+<h3>1.0.0</h3>
+<ul>
+<li>First version.
+</li></ul>
+</body>
+</html>
