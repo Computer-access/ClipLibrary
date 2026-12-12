@@ -54,9 +54,12 @@ def _cleanItem(raw):
 	if not isinstance(text, str) or not text.strip():
 		return None
 	item = newItem(text)
-	for key in ("id", "title", "group", "app"):
+	for key in ("title", "group", "app"):
 		if isinstance(raw.get(key), str):
 			item[key] = raw[key]
+	# An empty or missing id gets a new one: two items with the same empty id would make one of them disappear
+	if isinstance(raw.get("id"), str) and raw["id"].strip():
+		item["id"] = raw["id"]
 	for key in ("created", "used"):
 		if isinstance(raw.get(key), (int, float)) and not isinstance(raw.get(key), bool):
 			item[key] = float(raw[key])

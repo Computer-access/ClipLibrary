@@ -333,3 +333,6 @@ msgstr "{text} ({group} ಗುಂಪಿನಲ್ಲಿ)"
 
 msgid "{title}: {text}"
 msgstr "{title}: {text}"
+
+msgid "... {count} more characters. Press Space in the list to hear the whole text."
+msgstr "... ಇನ್ನೂ {count} ಅಕ್ಷರಗಳಿವೆ. ಪೂರ್ತಿ ಪಠ್ಯವನ್ನು ಕೇಳಲು ಪಟ್ಟಿಯಲ್ಲಿ ಸ್ಪೇಸ್ ಒತ್ತಿ."

@@ -27,6 +27,9 @@ CONFIG_SECTION = "clipLibrary"
 PINNED_GROUP = _("Pinned")
 # Translators: The name of the automatic history in the lists of groups
 HISTORY_LABEL = _("History (not saved)")
+# The "Full text" field shows at most this many characters. A Windows rich edit field lays out a long text in an
+# Indian script very slowly, and while it does, NVDA itself cannot speak. Space still reads the whole text.
+PREVIEW_CHARS = 10000
 
 
 def conf():
@@ -214,6 +217,7 @@ class GroupsDialog(wx.Dialog):
 			self.EndModal(wx.ID_OK)
 
 	def _askName(self, heading, value=""):
+		# Translators: Label of the field for the name of a group
 		with wx.TextEntryDialog(self, _("Name of the group:"), heading, value=value) as dialog:
 			if dialog.ShowModal() != wx.ID_OK:
 				return None
@@ -364,7 +368,14 @@ class LibraryDialog(wx.Dialog):
 
 	def updatePreview(self):
 		item = self._selection(quiet=True)
-		self.preview.SetValue(item["text"] if item is not None else "")
+		text = item["text"] if item is not None else ""
+		if len(text) > PREVIEW_CHARS:
+			# Translators: Added at the end of the Full text field when the item is too long to show all of it.
+			# {count} is the number of characters not shown
+			text = text[:PREVIEW_CHARS] + "\n\n" + _("... {count} more characters. Press Space in the list to hear the whole text.").format(count=len(text) - PREVIEW_CHARS)
+		# ChangeValue: no text event, and the same text is not laid out again
+		if self.preview.GetValue() != text:
+			self.preview.ChangeValue(text)
 
 	def onSearchText(self, evt):
 		# Wait until the user stops typing, then show and announce the result

@@ -1,6 +1,6 @@
 # Clip Library
 
-Version 1.1.0
+Version 1.1.1
 
 Clip Library keeps the text you copy, lets you save the text you need again in named groups (for example "Addresses", "Replies" or "Code"), find any of it by typing a few words, and paste it straight back into the window where you were working.
 
@@ -25,7 +25,7 @@ The window has these parts, in Tab order:
 1. **Search**: type one or more words. Only the items that contain all of them are shown (in the name, the text or the group name; capital letters do not matter). Press Down arrow to go to the list, or Enter to paste the first item found.
 2. **Show**: All items, History, or one of your groups. Each one tells how many items it has.
 3. **Items**: the list. Each item reads its name (if it has one), then the start of its text. In "All items", saved items also tell their group.
-4. **Full text**: the whole text of the selected item, read-only. Read it with the arrow keys.
+4. **Full text**: the whole text of the selected item, read-only. Read it with the arrow keys. A very long item shows its first 10,000 characters here; Space in the list reads all of it.
 5. **Close** button. Escape also closes the window.
 
 ## The context menu
@@ -119,6 +119,11 @@ NVDA menu, Preferences, Settings, **Clip Library**:
 * Open the NVDA log (NVDA+F1) and look for lines with "Clip Library".
 
 ## Changes
+
+### 1.1.1
+
+* A very long item no longer makes NVDA silent for a while: the Full text field shows the first 10,000 characters of it. Space still reads the whole text.
+* Items in an imported file that have an empty id are no longer lost.
 
 ### 1.1.0
 

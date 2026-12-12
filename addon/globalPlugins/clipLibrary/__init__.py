@@ -304,6 +304,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			current = ""
 		combined = f"{current.rstrip()}\n{text}" if current and current.strip() else text
 		if not self._setClipboard(combined):
+			# Translators: Spoken when the clipboard cannot be used
 			ui.message(_("The clipboard could not be used. Please try again."))
 			return False
 		# The combined text is a new item of the history
@@ -332,6 +333,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if dialog is not None:
 			dialog.Close()
 		if not self._setClipboard(text):
+			# Translators: Spoken when the clipboard cannot be used
 			ui.message(_("The clipboard could not be used. Please try again."))
 			return
 		self.library.markUsed(item)
@@ -462,6 +464,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self.scheduleSave()
 		if item["group"]:
 			self.lastGroup = item["group"]
+			# Translators: Spoken after the clipboard text was saved in a group
 			ui.message(_("Saved in {group}").format(group=item["group"]))
 		if self.dialog is not None:
 			self.dialog.fillViews()

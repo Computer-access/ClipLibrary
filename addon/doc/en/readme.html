@@ -7,7 +7,7 @@
 </head>
 <body>
 <h1>Clip Library</h1>
-<p>Version 1.1.0</p>
+<p>Version 1.1.1</p>
 <p>Clip Library keeps the text you copy, lets you save the text you need again in named groups (for example "Addresses", "Replies" or "Code"), find any of it by typing a few words, and paste it straight back into the window where you were working.</p>
 <h2>Credits</h2>
 <ul>
@@ -38,7 +38,7 @@
 </li>
 <li><strong>Items</strong>: the list. Each item reads its name (if it has one), then the start of its text. In "All items", saved items also tell their group.
 </li>
-<li><strong>Full text</strong>: the whole text of the selected item, read-only. Read it with the arrow keys.
+<li><strong>Full text</strong>: the whole text of the selected item, read-only. Read it with the arrow keys. A very long item shows its first 10,000 characters here; Space in the list reads all of it.
 </li>
 <li><strong>Close</strong> button. Escape also closes the window.
 </li></ol>
@@ -145,6 +145,12 @@
 <li>Open the NVDA log (NVDA+F1) and look for lines with "Clip Library".
 </li></ul>
 <h2>Changes</h2>
+<h3>1.1.1</h3>
+<ul>
+<li>A very long item no longer makes NVDA silent for a while: the Full text field shows the first 10,000 characters of it. Space still reads the whole text.
+</li>
+<li>Items in an imported file that have an empty id are no longer lost.
+</li></ul>
 <h3>1.1.0</h3>
 <ul>
 <li>All actions moved from the rows of buttons into the context menu of the list, each with its own key. The groups window works the same way.
