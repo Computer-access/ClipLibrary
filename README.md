@@ -8,7 +8,8 @@ words, and paste it back into the window where you were working.
 - Use {date}, {time} and {cursor} in saved text.
 - Password managers are never recorded.
 
-The full help is in [addon/doc/en/readme.md](addon/doc/en/readme.md). Kannada translation included.
+The full help is in [addon/doc/en/readme.md](addon/doc/en/readme.md), and in Kannada in
+[addon/doc/kn/readme.md](addon/doc/kn/readme.md). The add-on is translated into Kannada.
 
 ## Download
 
@@ -23,8 +24,11 @@ Only Python 3 is needed:
 This makes `dist/clipLibrary-<version>.nvda-addon`. `python build.py --strings` lists the strings a
 translation does not have yet.
 
+The tests need only Python too: `python -m unittest discover tests`. GitHub runs them and builds the add-on on
+Windows for every push and pull request.
+
 Making a release: raise `version` in `addon/manifest.ini`, then send a tag, for example
-`git tag v1.1.0` and `git push origin v1.1.0`. GitHub builds the add-on and attaches it to the release.
+`git tag v1.2.0` and `git push origin v1.2.0`. GitHub builds the add-on and attaches it to the release.
 
 ## Licence
 

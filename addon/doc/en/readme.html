@@ -7,7 +7,7 @@
 </head>
 <body>
 <h1>Clip Library</h1>
-<p>Version 1.1.1</p>
+<p>Version 1.2.0</p>
 <p>Clip Library keeps the text you copy, lets you save the text you need again in named groups (for example "Addresses", "Replies" or "Code"), find any of it by typing a few words, and paste it straight back into the window where you were working.</p>
 <h2>Credits</h2>
 <ul>
@@ -42,6 +42,7 @@
 </li>
 <li><strong>Close</strong> button. Escape also closes the window.
 </li></ol>
+<p>If you go to another program while the window is open, press <strong>NVDA+Alt+V</strong> there to come back. The window also has its own button on the taskbar and its place in Alt+Tab. If it was waiting for a question or another window of Clip Library (for example Edit item), that window comes back in front. Enter then pastes into the program where you pressed NVDA+Alt+V.</p>
 <h2>The context menu</h2>
 <p>Press the Applications key or Shift+F10 in the list. Every action also has its own key, shown in the menu:</p>
 <table>
@@ -55,12 +56,14 @@
 <tr><td>Save to group</td><td>Control+S</td><td>Saves the item in a group, with a name if you like</td></tr>
 <tr><td>Edit</td><td>F2</td><td>Changes the name, group or text</td></tr>
 <tr><td>Delete</td><td>Delete</td><td>Deletes the item</td></tr>
-<tr><td>Undo delete</td><td>Control+Z</td><td>Brings back the item deleted last</td></tr>
+<tr><td>Delete all shown items</td><td>Shift+Delete</td><td>Deletes every item that the list shows now: the whole group, the history, or what the search found. Clip Library asks first</td></tr>
+<tr><td>Undo delete</td><td>Control+Z</td><td>Brings back what was deleted last (one item, or all the shown items)</td></tr>
 <tr><td>New item</td><td>Control+N</td><td>Type a new item</td></tr>
 <tr><td>Manage groups</td><td>Control+G</td><td>Opens the list of groups. There, Enter shows the group in the library, Control+N adds a group, F2 renames and Delete deletes it. These are also in its context menu</td></tr>
 <tr><td>Library</td><td></td><td>Import, export, clear the history, pause recording, settings (see below)</td></tr>
 </table>
-<p>Also: <strong>Control+F</strong> goes to the search field, and typing any letter in the list starts a search with that letter.</p>
+<p>Also: <strong>Control+F</strong> goes to the search field, and typing any letter in the list starts a search with that letter (also letters typed with AltGr).</p>
+<p>In the New item, Edit item and Save to group windows, Enter in the Text field starts a new line. <strong>Control+Enter</strong> is OK from any field.</p>
 <h2>History and groups</h2>
 <ul>
 <li>The <strong>history</strong> is automatic. When it is full (300 items at first), the oldest items are removed.
@@ -80,7 +83,7 @@
 </li>
 <li><strong>{time}</strong>: the time, for example 14:05.
 </li>
-<li><strong>{cursor}</strong>: after pasting, the cursor is put here. For example, save the text <code>Dear {cursor},</code> and after pasting you can type the name at once.
+<li><strong>{cursor}</strong>: after pasting, the cursor is put here. For example, save the text <code>Dear {cursor},</code> and after pasting you can type the name at once. Clip Library moves the cursor back letter by letter, so this works in Kannada and other Indian scripts too. In a very few programs that treat a whole conjunct as one letter, the cursor may stop a little early; it works best when {cursor} is near the end of the text.
 </li></ul>
 <p>Placeholders work only in items saved in a group. Text in the history is always pasted exactly as it was copied. Details (Control+I) tells you if an item has placeholders.</p>
 <h2>Collecting several pieces</h2>
@@ -114,17 +117,17 @@
 <ul>
 <li><strong>Record copied text in the history</strong>: on by default.
 </li>
-<li><strong>Number of items to keep in the history</strong>: 300 by default.
+<li><strong>Do not record text copied in these programs</strong>: program names separated by commas. Password managers such as KeePass, Bitwarden and 1Password are in the list at first.
+</li>
+<li><strong>Number of items to keep in the history</strong>: 300 by default. If you make it smaller, the oldest history items are removed at once.
 </li>
 <li><strong>Keep the history when NVDA restarts</strong>: on by default. When it is off, only your groups are saved.
 </li>
-<li><strong>After pasting, put back what was on the clipboard before</strong>: off by default. Turn it on if you do not want pasting from the library to replace what you copied last.
+<li><strong>After pasting, put back the text that was on the clipboard before</strong>: off by default. Turn it on if you do not want pasting from the library to replace what you copied last. Only text is put back, not pictures or files.
 </li>
 <li><strong>Ask before deleting an item</strong>: off by default, because Control+Z brings a deleted item back.
 </li>
 <li><strong>Characters of each item shown in the list</strong>: 150 by default. The full text is always in the Full text field.
-</li>
-<li><strong>Do not record text copied in these programs</strong>: program names separated by commas. Password managers such as KeePass, Bitwarden and 1Password are in the list at first.
 </li></ul>
 <h2>Privacy</h2>
 <ul>
@@ -142,9 +145,45 @@
 </li>
 <li>If the library file is ever damaged, Clip Library tells you, keeps the damaged file as library.json.damaged and starts with an empty library.
 </li>
+<li>Text longer than 200,000 characters is not recorded in the history. You can still save it with New item.
+</li>
 <li>Open the NVDA log (NVDA+F1) and look for lines with "Clip Library".
 </li></ul>
 <h2>Changes</h2>
+<h3>1.2.0</h3>
+<ul>
+<li>The Clip Library window can no longer get lost behind other programs. It has its own taskbar button and place in Alt+Tab, and NVDA+Alt+V brings it back from any program. If it was waiting for another of its windows (a question, Edit item, Save to group, a file window), that window comes in front, so you are never left in a window that does not respond.
+</li>
+<li>When the window was left open and you press NVDA+Alt+V in another program, Enter now pastes into that program, not into the first one.
+</li>
+<li>Pressing the "Save the clipboard text in a group" command twice no longer opens two windows.
+</li>
+<li>NVDA no longer stops speaking while a program is slow to give the copied text (for example after copying many cells in a spreadsheet): the clipboard is read in the background. The library file is also written in the background, so a big library never makes NVDA wait.
+</li>
+<li>The list, the search and the "Show" list are much faster with many or very long items.
+</li>
+<li>{cursor} puts the cursor in the right place in Kannada and other Indian scripts: a vowel sign or a virama is no longer counted as a letter of its own.
+</li>
+<li>Kannada text is shown with the Nirmala UI font in the Full text and Text fields.
+</li>
+<li>Typing letters with AltGr in the list starts a search, like other letters.
+</li>
+<li>Paste waits until you have let go of Shift, Control, Alt and Windows, so that a program never gets, for example, Control+Alt+V.
+</li>
+<li>New: Delete all shown items (Shift+Delete), with undo. Control+Enter is OK in the item windows.
+</li>
+<li>"Paste the text copied before the last one" also counts text that is saved in a group.
+</li>
+<li>After renaming the group that the library shows, the library keeps showing it.
+</li>
+<li>"Add to the clipboard" has the menu letter B: A was used twice.
+</li>
+<li>The settings are in a clearer order: recording first, then pasting, then the window.
+</li>
+<li>Names and groups with line breaks in an imported file are made one line. Files with a byte order mark can be imported. Saving tries again when another program holds the file for a moment.
+</li>
+<li>The help is now also in Kannada.
+</li></ul>
 <h3>1.1.1</h3>
 <ul>
 <li>A very long item no longer makes NVDA silent for a while: the Full text field shows the first 10,000 characters of it. Space still reads the whole text.

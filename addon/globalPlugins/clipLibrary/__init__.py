@@ -10,14 +10,16 @@ were working.
 How the pieces fit:
 	* The clipboard is watched with GetClipboardSequenceNumber on a timer. This needs no hidden window and no
 	  callback that could crash NVDA. Text that Clip Library puts on the clipboard itself is not recorded again.
+	  The text is read in a thread of its own, because some programs make it only when it is asked for, and that
+	  can take seconds. The library file is written in a thread too. NVDA never waits for either.
 	* Text from password managers is never recorded: they mark it with the standard clipboard formats that ask
 	  clipboard tools to ignore it, and the programs in the "do not record" list are skipped too.
 	* Pasting: the window that was in front when the library was opened is remembered. After the library closes,
 	  that window is brought back, and only when it is in front is Control+V sent.
 """
 
-import ctypes
 import os
+import threading
 
 import wx
 import api
@@ -35,8 +37,8 @@ from gui.settingsDialogs import NVDASettingsDialog
 
 addonHandler.initTranslation()
 
-from .store import Library, HISTORY  # noqa: E402
-from . import dialogs, transform  # noqa: E402
+from .store import Library  # noqa: E402
+from . import dialogs, transform, windows  # noqa: E402
 
 config.conf.spec[dialogs.CONFIG_SECTION] = {
 	"recordHistory": "boolean(default=True)",
@@ -57,21 +59,20 @@ MAX_CURSOR_STEPS = 2000
 MAX_HISTORY_TEXT = 200000
 # How often an unreadable clipboard is tried again before it is skipped
 MAX_READ_ATTEMPTS = 5
+# How long a paste waits for the user to let go of Shift, Control, Alt and Windows (polls of 60 ms)
+MAX_PASTE_ATTEMPTS = 50
 # Clipboard formats with which programs ask clipboard tools not to record their text
 PRIVATE_FORMATS = ("ExcludeClipboardContentFromMonitorProcessing", "Clipboard Viewer Ignore")
 
 # Translators: The category of the Clip Library commands in NVDA's Input gestures window
 CATEGORY = _("Clip Library")
 
-_user32 = ctypes.windll.user32
-_user32.GetClipboardSequenceNumber.restype = ctypes.c_ulong
-
 # The running plugin, for the settings panel
 instance = None
 
 
 def _clipboardSequence():
-	return _user32.GetClipboardSequenceNumber()
+	return windows.clipboardSequence()
 
 
 class _Timer(wx.Timer):
@@ -99,7 +100,16 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self._saveTimer = None
 		self._menuItem = None
 		self._readAttempts = 0
+		self._reading = False
+		self._readFrom = None
+		self._lastSetText = None
 		self._saveErrorTold = False
+		# The window that saves the clipboard text, while it is open
+		self._saveDialog = None
+		# Saving in a thread: the newest copy of the library waits here for it
+		self._saveLock = threading.Lock()
+		self._pendingSave = None
+		self._saveThread = None
 		if getattr(globalVars.appArgs, "secure", False):
 			# Never on the sign-in and other secure screens
 			return
@@ -110,7 +120,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if self.library.loadError:
 			# Translators: Spoken when the library file was damaged and could not be read
 			wx.CallLater(8000, ui.message, _("Clip Library: the library file was damaged. A copy was kept as library.json.damaged."))
-		self._privateFormats = [f for f in (_user32.RegisterClipboardFormatW(name) for name in PRIVATE_FORMATS) if f]
+		self._privateFormats = [f for f in (windows.registerClipboardFormat(name) for name in PRIVATE_FORMATS) if f]
 		self._lastSequence = _clipboardSequence()
 		self._timer = _Timer(self._onTimer)
 		self._timer.Start(POLL_INTERVAL)
@@ -133,14 +143,20 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if self._saveTimer is not None:
 			self._saveTimer.Stop()
 			self._saveTimer = None
+		if self._saveDialog is not None:
+			# Ends its ShowModal; _saveText then destroys it
+			try:
+				self._saveDialog.EndModal(wx.ID_CANCEL)
+			except Exception:
+				pass
 		if self.dialog is not None:
 			try:
 				self.dialog.Destroy()
 			except Exception:
 				pass
-			self.dialog = None
+		self.dialog = None
 		if self.library is not None:
-			self.saveNow()
+			self._saveBeforeExit()
 		try:
 			NVDASettingsDialog.categoryClasses.remove(dialogs.ClipLibrarySettingsPanel)
 		except ValueError:
@@ -165,32 +181,67 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			log.error("Clip Library: error while reading the clipboard", exc_info=True)
 
 	def _checkClipboard(self):
+		if self._reading:
+			return
 		sequence = _clipboardSequence()
 		if sequence == self._lastSequence:
 			return
 		section = config.conf[dialogs.CONFIG_SECTION]
-		if self.paused or not section["recordHistory"] or any(_user32.IsClipboardFormatAvailable(f) for f in self._privateFormats):
+		if self.paused or not section["recordHistory"] or any(windows.isClipboardFormatAvailable(f) for f in self._privateFormats):
 			self._lastSequence = sequence
-			return
-		try:
-			text = api.getClipData()
-		except Exception:
-			# Another program has the clipboard open. Try again at the next tick, a few times
-			self._readAttempts += 1
-			if self._readAttempts >= MAX_READ_ATTEMPTS:
-				self._readAttempts = 0
-				self._lastSequence = sequence
-			return
-		self._readAttempts = 0
-		self._lastSequence = sequence
-		if not isinstance(text, str) or not text.strip() or len(text) > MAX_HISTORY_TEXT:
 			return
 		app = self._foregroundApp()
 		ignored = {name.strip().lower() for name in section["ignoredApps"].split(",") if name.strip()}
 		if app and app.lower() in ignored:
+			self._lastSequence = sequence
 			return
-		self.library.recordCopy(text, app=app, historySize=section["historySize"])
+		self._reading = True
+		# Where the watch stood when the reading began
+		self._readFrom = self._lastSequence
+		threading.Thread(target=self._readClipboard, args=(sequence, app), name="clipLibrary.read", daemon=True).start()
+
+	def _readClipboard(self, sequence, app):
+		"""In a thread: reads the text, then hands it to NVDA's main thread"""
+		try:
+			result = windows.readClipboardText(MAX_HISTORY_TEXT)
+		except Exception:
+			log.error("Clip Library: error while reading the clipboard", exc_info=True)
+			result = windows.NO_TEXT
+		wx.CallAfter(self._onClipboardRead, sequence, app, result)
+
+	def _onClipboardRead(self, sequence, app, result):
+		self._reading = False
+		if self.library is None or instance is not self:
+			# NVDA is stopping, or the add-ons were reloaded
+			return
+		if result == windows.BUSY:
+			# Another program has the clipboard open. Try again at the next tick, a few times
+			self._readAttempts += 1
+			if self._readAttempts >= MAX_READ_ATTEMPTS:
+				self._readAttempts = 0
+				self._skipTo(sequence)
+			return
+		self._readAttempts = 0
+		wroteMeanwhile = self._lastSequence != self._readFrom
+		self._skipTo(sequence)
+		if wroteMeanwhile and result == self._lastSetText:
+			# The reading came after Clip Library put its own text on the clipboard
+			return
+		if result in (windows.NO_TEXT, windows.TOO_LONG) or not result.strip() or self.paused:
+			return
+		section = config.conf[dialogs.CONFIG_SECTION]
+		if not section["recordHistory"]:
+			return
+		self.library.recordCopy(result, app=app, historySize=section["historySize"])
 		self.scheduleSave()
+		if self.dialog is not None:
+			self.dialog.libraryChanged()
+
+	def _skipTo(self, sequence):
+		"""Marks the clipboard as read up to this change. If Clip Library put text on the clipboard itself while
+		the reading went on, the watch already stands after that, and must not go back to record that text"""
+		if self._lastSequence == self._readFrom:
+			self._lastSequence = sequence
 
 	@staticmethod
 	def _foregroundApp():
@@ -207,6 +258,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			log.error("Clip Library: unable to write to the clipboard", exc_info=True)
 			done = False
 		self._lastSequence = _clipboardSequence()
+		self._lastSetText = text
 		return done
 
 	# ------------------------------------------------------------------
@@ -220,15 +272,49 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			self._saveTimer = wx.CallLater(SAVE_DELAY, self.saveNow)
 
 	def saveNow(self):
+		"""Writes the library in a thread, so that a big library never makes NVDA wait"""
+		if self.library is None:
+			return
+		data = self.library.snapshot(keepHistory=config.conf[dialogs.CONFIG_SECTION]["keepHistory"])
+		with self._saveLock:
+			self._pendingSave = data
+			if self._saveThread is None:
+				self._saveThread = threading.Thread(target=self._saveWorker, name="clipLibrary.save", daemon=True)
+				self._saveThread.start()
+
+	def _saveWorker(self):
+		while True:
+			with self._saveLock:
+				data, self._pendingSave = self._pendingSave, None
+				if data is None:
+					self._saveThread = None
+					return
+			try:
+				self.library.write(data)
+				wx.CallAfter(self._saveDone, None)
+			except Exception as e:
+				log.error("Clip Library: unable to save the library", exc_info=True)
+				wx.CallAfter(self._saveDone, e)
+
+	def _saveDone(self, error):
+		if error is None:
+			self._saveErrorTold = False
+		elif not self._saveErrorTold:
+			self._saveErrorTold = True
+			# Translators: Spoken when the library cannot be written to the disk
+			ui.message(_("Clip Library: the library could not be saved. See the NVDA log."))
+
+	def _saveBeforeExit(self):
+		"""When NVDA stops: waits for a save that is under way, then writes the newest library at once"""
+		with self._saveLock:
+			self._pendingSave = None
+			thread = self._saveThread
+		if thread is not None:
+			thread.join(10)
 		try:
 			self.library.save(keepHistory=config.conf[dialogs.CONFIG_SECTION]["keepHistory"])
-			self._saveErrorTold = False
 		except Exception:
 			log.error("Clip Library: unable to save the library", exc_info=True)
-			if not self._saveErrorTold:
-				self._saveErrorTold = True
-				# Translators: Spoken when the library cannot be written to the disk
-				ui.message(_("Clip Library: the library could not be saved. See the NVDA log."))
 
 	def settingsChanged(self):
 		if self.library is None:
@@ -251,20 +337,38 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	def showLibrary(self):
 		if self.library is None:
 			return
-		if self.dialog is not None:
-			try:
-				self.dialog.Raise()
-				self.dialog.list.SetFocus()
-				return
-			except RuntimeError:
-				self.dialog = None
+		if self._bringBack(self._saveDialog):
+			return
+		if self._bringBack(self.dialog):
+			return
+		self.dialog = None
 		gui.mainFrame.prePopup()
 		try:
 			self.dialog = dialogs.LibraryDialog(gui.mainFrame, self)
+			windows.showInTaskbar(self.dialog.GetHandle())
 			self.dialog.Show()
 			self.dialog.Raise()
 		finally:
 			gui.mainFrame.postPopup()
+
+	@staticmethod
+	def _bringBack(window):
+		"""Brings an open window of Clip Library back in front after the user worked in another program. If it
+		waits for a window that it opened (a question, Edit item, Save to group), that window comes in front, so
+		the user is never left in a window that does not respond. Returns False if the window is not open"""
+		if window is None:
+			return False
+		try:
+			window.Show()
+			window.Raise()
+			windows.bringToFront(window.GetHandle())
+			return True
+		except RuntimeError:
+			# The window was destroyed
+			return False
+		except Exception:
+			log.debugWarning("Clip Library: unable to bring the window back", exc_info=True)
+			return True
 
 	def dialogClosed(self, dialog):
 		if self.dialog is dialog:
@@ -348,7 +452,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			return False
 
 	def _pasteWhenReady(self, target, previous, attempt, cursorBack=None):
-		"""Sends Control+V once the window to paste into is in front again"""
+		"""Sends Control+V once the window to paste into is in front again, and the user has let go of Shift,
+		Control, Alt and Windows (otherwise the program would get, for example, Control+Alt+V)"""
 		foreground = winUser.getForegroundWindow()
 		if target:
 			if not winUser.isWindow(target):
@@ -363,7 +468,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 					log.debugWarning("Clip Library: unable to bring the window back", exc_info=True)
 		else:
 			ready = bool(foreground) and not self._isNvdaWindow(foreground)
-		if not ready and attempt < 15:
+		windowReady = ready
+		try:
+			ready = ready and not windows.modifiersDown()
+		except Exception:
+			pass
+		if not ready and attempt < (15 if not windowReady else MAX_PASTE_ATTEMPTS):
 			wx.CallLater(60, self._pasteWhenReady, target, previous, attempt + 1, cursorBack)
 			return
 		if not ready:
@@ -419,7 +529,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	def script_openLibrary(self, gesture):
 		if not self._available():
 			return
-		if self.dialog is None:
+		foreground = winUser.getForegroundWindow()
+		if self.dialog is None or (foreground and not self._isNvdaWindow(foreground)):
+			# Paste goes to the program the command was pressed in, also when the library was left open in
+			# another program
 			self._rememberTarget()
 		wx.CallAfter(self.showLibrary)
 
@@ -442,6 +555,13 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		wx.CallAfter(self._saveText, text)
 
 	def _saveText(self, text):
+		if self._bringBack(self._saveDialog):
+			# The window is already open: bring it back instead of opening a second one
+			return
+		if self.dialog is not None and not self.dialog.IsEnabled():
+			# The library waits for a window of its own: finish that first
+			self._bringBack(self.dialog)
+			return
 		existing = self.library.findText(text)
 		group = (existing["group"] if existing is not None else "") or self.lastGroup or (self.library.groups[0] if self.library.groups else _("Saved"))
 		title = existing["title"] if existing is not None else ""
@@ -449,11 +569,16 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		try:
 			# Translators: Title of the window that saves the clipboard text in a group
 			dialog = dialogs.ItemDialog(gui.mainFrame, self.library, _("Save to group"), text=text, title=title, group=group, focus="group")
-			result = dialog.result if dialog.ShowModal() == wx.ID_OK else None
-			dialog.Destroy()
+			windows.showInTaskbar(dialog.GetHandle())
+			self._saveDialog = dialog
+			try:
+				result = dialog.result if dialog.ShowModal() == wx.ID_OK else None
+			finally:
+				self._saveDialog = None
+				dialog.Destroy()
 		finally:
 			gui.mainFrame.postPopup()
-		if result is None:
+		if result is None or self.library is None:
 			return
 		title, group, text = result
 		if existing is not None and existing["text"] == text:
@@ -467,8 +592,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			# Translators: Spoken after the clipboard text was saved in a group
 			ui.message(_("Saved in {group}").format(group=item["group"]))
 		if self.dialog is not None:
-			self.dialog.fillViews()
-			self.dialog.refresh()
+			self.dialog.libraryChanged()
 
 	@script(
 		# Translators: Description of a command in the Input gestures window
@@ -514,7 +638,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	def script_pastePrevious(self, gesture):
 		if not self._available():
 			return
-		items = self.library.query(HISTORY)
+		# Every item, newest first: text copied again that is saved in a group counts too
+		items = self.library.query(None)
 		if len(items) < 2:
 			# Translators: Spoken when there is no earlier text in the history
 			ui.message(_("There is no earlier text in the history."))

@@ -7,8 +7,8 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-msgid "&Add to the clipboard\tCtrl+Shift+C"
-msgstr "ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ಸೇರಿಸಿ (&A)\tCtrl+Shift+C"
+msgid "Add to the clip&board\tCtrl+Shift+C"
+msgstr "ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ಸೇರಿಸಿ (&B)\tCtrl+Shift+C"
 
 msgid "&Copy\tCtrl+C"
 msgstr "ನಕಲಿಸಿ (&C)\tCtrl+C"
@@ -106,8 +106,8 @@ msgstr "ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ಸೇರಿಸಲಾ�
 msgid "Adds the selected text to the end of the clipboard, so that several pieces can be collected and pasted together"
 msgstr "ಆಯ್ಕೆ ಮಾಡಿದ ಪಠ್ಯವನ್ನು ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ನ ಕೊನೆಗೆ ಸೇರಿಸುತ್ತದೆ, ಹೀಗೆ ಹಲವು ತುಣುಕುಗಳನ್ನು ಸಂಗ್ರಹಿಸಿ ಒಟ್ಟಿಗೆ ಅಂಟಿಸಬಹುದು"
 
-msgid "After pasting, put back what was on the clip&board before"
-msgstr "ಅಂಟಿಸಿದ ನಂತರ, ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿ ಮೊದಲಿದ್ದುದನ್ನು ಮರಳಿ ಇಡಿ (&B)"
+msgid "After pasting, put back the text that was on the clip&board before"
+msgstr "ಅಂಟಿಸಿದ ನಂತರ, ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿ ಮೊದಲಿದ್ದ ಪಠ್ಯವನ್ನು ಮರಳಿ ಇಡಿ (&B)"
 
 msgid "All items ({count})"
 msgstr "ಎಲ್ಲಾ ಐಟಂಗಳು ({count})"
@@ -336,3 +336,21 @@ msgstr "{title}: {text}"
 
 msgid "... {count} more characters. Press Space in the list to hear the whole text."
 msgstr "... ಇನ್ನೂ {count} ಅಕ್ಷರಗಳಿವೆ. ಪೂರ್ತಿ ಪಠ್ಯವನ್ನು ಕೇಳಲು ಪಟ್ಟಿಯಲ್ಲಿ ಸ್ಪೇಸ್ ಒತ್ತಿ."
+
+msgid "Delete all &shown items...\tShift+Delete"
+msgstr "ತೋರಿಸಿರುವ ಎಲ್ಲ ಐಟಂಗಳನ್ನು ಅಳಿಸಿ (&S)...\tShift+Delete"
+
+msgid "Delete all {count} items that the list shows? Control+Z brings them back."
+msgstr "ಪಟ್ಟಿಯಲ್ಲಿ ತೋರಿಸಿರುವ ಎಲ್ಲ {count} ಐಟಂಗಳನ್ನು ಅಳಿಸಬೇಕೆ? Control+Z ಒತ್ತಿದರೆ ಅವು ಮರಳಿ ಬರುತ್ತವೆ."
+
+msgid "Delete items"
+msgstr "ಐಟಂಗಳನ್ನು ಅಳಿಸಿ"
+
+msgid "The library is empty. Copy some text, or press Control+N to type a new item."
+msgstr "ಲೈಬ್ರರಿ ಖಾಲಿಯಿದೆ. ಯಾವುದಾದರೂ ಪಠ್ಯವನ್ನು ನಕಲಿಸಿ, ಅಥವಾ ಹೊಸ ಐಟಂ ಟೈಪ್ ಮಾಡಲು Control+N ಒತ್ತಿ."
+
+msgid "{count} items deleted. Control+Z brings them back."
+msgstr "{count} ಐಟಂಗಳನ್ನು ಅಳಿಸಲಾಗಿದೆ. Control+Z ಒತ್ತಿದರೆ ಅವು ಮರಳಿ ಬರುತ್ತವೆ."
+
+msgid "{count} items restored"
+msgstr "{count} ಐಟಂಗಳು ಮರಳಿ ಬಂದಿವೆ"
