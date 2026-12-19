@@ -14,6 +14,7 @@ changed:
 
 import re
 import time
+import unicodedata
 
 import addonHandler
 
@@ -58,6 +59,24 @@ def expandPlaceholders(text):
 	if position < 0:
 		return text, None
 	text = text[:position] + text[position + len(CURSOR):].replace(CURSOR, "")
-	after = text[position:]
-	# A line break is one step of the Left arrow
-	return text, len(after.replace("\r\n", "\n"))
+	return text, leftArrowSteps(text[position:])
+
+
+# Joiners that keep the letters on both sides together
+_JOINERS = ("\u200c", "\u200d")
+
+
+def leftArrowSteps(text):
+	"""How many presses of Left arrow move the cursor back over the text. The cursor moves over a whole letter, not
+	over each character: in Kannada and other Indian scripts a vowel sign, a virama or another mark goes with the
+	letter before it (ಕಿ is one step, not two). A line break is one step."""
+	steps = 0
+	previous = ""
+	for char in text.replace("\r\n", "\n"):
+		if previous and (unicodedata.category(char).startswith("M") or char in _JOINERS or previous in _JOINERS):
+			# A mark, or a character joined to the one before: part of the same letter
+			pass
+		else:
+			steps += 1
+		previous = char
+	return steps

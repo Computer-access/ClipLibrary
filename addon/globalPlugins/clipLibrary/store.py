@@ -21,6 +21,7 @@ The file is written atomically (a temporary file, then a rename), so a crash nev
 
 import json
 import os
+import threading
 import time
 import uuid
 
@@ -54,9 +55,13 @@ def _cleanItem(raw):
 	if not isinstance(text, str) or not text.strip():
 		return None
 	item = newItem(text)
-	for key in ("id", "title", "group", "app"):
+	for key in ("title", "group", "app"):
 		if isinstance(raw.get(key), str):
-			item[key] = raw[key]
+			# A name, group or program is one line
+			item[key] = normalizeSpaces(raw[key])
+	# An empty or missing id gets a new one: two items with the same empty id would make one of them disappear
+	if isinstance(raw.get("id"), str) and raw["id"].strip():
+		item["id"] = raw["id"]
 	for key in ("created", "used"):
 		if isinstance(raw.get(key), (int, float)) and not isinstance(raw.get(key), bool):
 			item[key] = float(raw[key])
@@ -70,6 +75,36 @@ def normalizeSpaces(text):
 	return " ".join(text.split())
 
 
+def startOf(text, chars):
+	"""The start of the text with its spaces and line breaks made single spaces, at least chars long when the text is.
+	Only the start is looked at, so a very long item costs no more than a short one"""
+	size = chars * 2 + 64
+	while True:
+		part = normalizeSpaces(text[:size])
+		if len(part) > chars or size >= len(text):
+			return part
+		size *= 4
+
+
+def writeJson(path, data):
+	"""Writes the file atomically: a temporary file, then a rename. A program that has the file open for a moment
+	(a virus scanner, a backup tool) can make the rename fail, so it is tried a few times"""
+	folder = os.path.dirname(path)
+	if folder:
+		os.makedirs(folder, exist_ok=True)
+	temporary = path + ".tmp"
+	with open(temporary, "w", encoding="utf-8") as f:
+		json.dump(data, f, ensure_ascii=False, indent=1)
+	for attempt in range(5):
+		try:
+			os.replace(temporary, path)
+			return
+		except PermissionError:
+			if attempt == 4:
+				raise
+			time.sleep(0.2)
+
+
 class Library:
 
 	def __init__(self, path):
@@ -77,6 +112,10 @@ class Library:
 		self.items = []
 		self.groups = []
 		self.loadError = None
+		# Lower-case text for searching, by id: (title, text, group, lower-case text)
+		self._searchCache = {}
+		# Only one save writes the file at a time
+		self._writeLock = threading.Lock()
 
 	# ------------------------------------------------------------------
 	# File
@@ -102,11 +141,12 @@ class Library:
 		self._takeData(data)
 
 	def _takeData(self, data):
-		if isinstance(data, dict):
-			rawItems = data.get("items") or []
-			rawGroups = data.get("groups") or []
-		else:
-			rawItems, rawGroups = [], []
+		rawItems = data.get("items") if isinstance(data, dict) else None
+		rawGroups = data.get("groups") if isinstance(data, dict) else None
+		if not isinstance(rawItems, list):
+			rawItems = []
+		if not isinstance(rawGroups, list):
+			rawGroups = []
 		seen = set()
 		for raw in rawItems:
 			item = _cleanItem(raw)
@@ -121,15 +161,18 @@ class Library:
 			if item["group"]:
 				self.addGroup(item["group"])
 
+	def snapshot(self, keepHistory=True):
+		"""A copy of what is saved. It is quick to make (the texts are shared, not copied), and it can be written
+		to the file in another thread while the library goes on changing"""
+		items = [dict(item) for item in self.items if keepHistory or item["group"]]
+		return {"version": FILE_VERSION, "groups": list(self.groups), "items": items}
+
+	def write(self, data):
+		with self._writeLock:
+			writeJson(self.path, data)
+
 	def save(self, keepHistory=True):
-		items = self.items if keepHistory else [item for item in self.items if item["group"]]
-		data = {"version": FILE_VERSION, "groups": self.groups, "items": items}
-		folder = os.path.dirname(self.path)
-		os.makedirs(folder, exist_ok=True)
-		temporary = self.path + ".tmp"
-		with open(temporary, "w", encoding="utf-8") as f:
-			json.dump(data, f, ensure_ascii=False, indent=1)
-		os.replace(temporary, self.path)
+		self.write(self.snapshot(keepHistory))
 
 	# ------------------------------------------------------------------
 	# Groups
@@ -185,6 +228,13 @@ class Library:
 
 	def countIn(self, group):
 		return sum(1 for item in self.items if item["group"] == group)
+
+	def counts(self):
+		"""The number of items of every group ("" is the history), in one pass"""
+		result = {}
+		for item in self.items:
+			result[item["group"]] = result.get(item["group"], 0) + 1
+		return result
 
 	# ------------------------------------------------------------------
 	# Items
@@ -273,30 +323,43 @@ class Library:
 			if group is not None and item["group"] != group:
 				continue
 			if words:
-				haystack = f"{item['title']}\n{item['text']}\n{item['group']}".lower()
+				haystack = self._searchText(item)
 				if not all(word in haystack for word in words):
 					continue
 			result.append(item)
 		if group:
-			result.sort(key=lambda item: (item["title"] or normalizeSpaces(item["text"])).lower())
+			result.sort(key=lambda item: (item["title"] or startOf(item["text"], 60)).lower())
 		else:
 			result.sort(key=lambda item: item["used"], reverse=True)
 		return result
+
+	def _searchText(self, item):
+		"""The lower-case title, text and group of the item. Kept between searches, so that typing in the search
+		field does not lower-case every long text again"""
+		cached = self._searchCache.get(item["id"])
+		if cached is not None and cached[0] is item["title"] and cached[1] is item["text"] and cached[2] is item["group"]:
+			return cached[3]
+		if len(self._searchCache) > 2 * len(self.items) + 100:
+			# Forget the items that were deleted
+			ids = {i["id"] for i in self.items}
+			self._searchCache = {key: value for key, value in self._searchCache.items() if key in ids}
+		haystack = f"{item['title']}\n{item['text']}\n{item['group']}".lower()
+		self._searchCache[item["id"]] = (item["title"], item["text"], item["group"], haystack)
+		return haystack
 
 	# ------------------------------------------------------------------
 	# Import and export
 	# ------------------------------------------------------------------
 
 	def exportTo(self, path):
-		data = {"version": FILE_VERSION, "groups": self.groups, "items": self.items}
-		with open(path, "w", encoding="utf-8") as f:
-			json.dump(data, f, ensure_ascii=False, indent=1)
+		writeJson(path, self.snapshot(keepHistory=True))
 
 	def importFrom(self, path, pinnedGroup):
 		"""Adds the items of a Clip Library export, or of a Clip Manager history file (its pinned items go to
 		pinnedGroup). Text that is already in the same group is skipped. Returns the number of added items.
 		Raises ValueError if the file is not one of these"""
-		with open(path, "r", encoding="utf-8") as f:
+		# utf-8-sig: a file saved by Notepad may start with a byte order mark
+		with open(path, "r", encoding="utf-8-sig") as f:
 			data = json.load(f)
 		incoming = []
 		if isinstance(data, dict) and isinstance(data.get("items"), list):
@@ -314,15 +377,20 @@ class Library:
 		else:
 			raise ValueError("unknown file")
 		added = 0
+		# Sets, so that a big file is imported quickly
+		have = {(item["group"], item["text"]) for item in self.items}
+		ids = {item["id"] for item in self.items}
 		for item in incoming:
 			if item is None:
 				continue
 			if item["group"]:
 				item["group"] = self.addGroup(item["group"])
-			if self.findText(item["text"], item["group"]) is not None:
+			if (item["group"], item["text"]) in have:
 				continue
-			if self.findById(item["id"]) is not None:
+			if item["id"] in ids:
 				item["id"] = uuid.uuid4().hex
 			self.items.append(item)
+			have.add((item["group"], item["text"]))
+			ids.add(item["id"])
 			added += 1
 		return added

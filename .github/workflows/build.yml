@@ -1,4 +1,4 @@
-# Builds the add-on on every push; a version tag (v1.1.0) also publishes a release with the
+# Tests and builds the add-on on Windows on every push; a version tag (v1.2.0) also publishes a release with the
 # .nvda-addon file. An NVDA add-on is a zip file, so there is nothing to code-sign.
 name: Build add-on
 
@@ -11,14 +11,22 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          # The Python of 64-bit NVDA 2026.1 and later
+          python-version: "3.13"
+      - name: Run the tests
+        run: python -m unittest discover -v tests
+      - name: Check that the Windows parts load
+        # windows.py declares its Windows functions when it is imported: this catches a wrong name or type
+        run: python -c "import sys; sys.path.insert(0, 'addon/globalPlugins/clipLibrary'); import windows; print(windows.clipboardSequence(), windows.modifiersDown())"
       - name: Build the add-on
         run: python build.py
+      - name: Check the translations
+        run: python build.py --strings
       - uses: actions/upload-artifact@v4
         with:
           name: clipLibrary-addon

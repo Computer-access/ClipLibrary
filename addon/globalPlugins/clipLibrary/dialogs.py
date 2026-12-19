@@ -16,7 +16,7 @@ from gui import guiHelper, nvdaControls
 from gui.settingsDialogs import SettingsPanel
 from logHandler import log
 
-from .store import HISTORY, normalizeSpaces
+from .store import HISTORY, normalizeSpaces, startOf
 from . import transform
 
 addonHandler.initTranslation()
@@ -27,6 +27,11 @@ CONFIG_SECTION = "clipLibrary"
 PINNED_GROUP = _("Pinned")
 # Translators: The name of the automatic history in the lists of groups
 HISTORY_LABEL = _("History (not saved)")
+# The "Full text" field shows at most this many characters. A Windows rich edit field lays out a long text in an
+# Indian script very slowly, and while it does, NVDA itself cannot speak. Space still reads the whole text.
+PREVIEW_CHARS = 10000
+# A font that has the letters of Kannada and the other Indian scripts as well as Latin (Windows 8 and later)
+INDIC_FONT = "Nirmala UI"
 
 
 def conf():
@@ -37,15 +42,31 @@ def _confirm(parent, message, title):
 	return gui.messageBox(message, title, wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, parent) == wx.YES
 
 
+def useIndicFont(ctrl):
+	"""Shows Kannada and the other Indian scripts in the field with a font that has their letters"""
+	try:
+		if not wx.FontEnumerator.IsValidFacename(INDIC_FONT):
+			return
+		font = ctrl.GetFont()
+		font.SetFaceName(INDIC_FONT)
+		ctrl.SetFont(font)
+		if ctrl.GetWindowStyleFlag() & (wx.TE_RICH | wx.TE_RICH2):
+			from . import windows
+			windows.keepRichEditFont(ctrl.GetHandle())
+	except Exception:
+		log.debugWarning("Clip Library: unable to set the font", exc_info=True)
+
+
 def itemLabel(item, maxChars, showGroup):
 	"""The text of an item in the list: its name (if any), the start of its text, and its group when the list shows
 	more than one group"""
-	text = normalizeSpaces(item["text"])
+	# Only the start of the text is looked at: a very long item makes the list no slower
+	text = startOf(item["text"], maxChars)
 	if len(text) > maxChars:
 		text = text[:maxChars].rstrip() + "..."
 	if item["title"]:
 		# Translators: An item of the list: {title} is the name given by the user, {text} the start of the text
-		text = _("{title}: {text}").format(title=item["title"], text=text)
+		text = _("{title}: {text}").format(title=normalizeSpaces(item["title"]), text=text)
 	if showGroup and item["group"]:
 		# Translators: An item of the list that is saved in a group
 		text = _("{text} (in {group})").format(text=text, group=item["group"])
@@ -100,13 +121,22 @@ class ItemDialog(wx.Dialog):
 		self.groupCtrl.SetValue(group if group else HISTORY_LABEL)
 		# Translators: Label of the text of an item
 		self.textCtrl = helper.addLabeledControl(_("&Text:"), wx.TextCtrl, value=text, style=wx.TE_MULTILINE, size=(500, 200))
+		useIndicFont(self.textCtrl)
 		helper.addDialogDismissButtons(self.CreateButtonSizer(wx.OK | wx.CANCEL), separated=True)
 		self.Bind(wx.EVT_BUTTON, self.onOk, id=wx.ID_OK)
+		# Control+Enter is OK also in the Text field, where Enter starts a new line
+		self.Bind(wx.EVT_CHAR_HOOK, self.onCharHook)
 		main.Add(helper.sizer, border=guiHelper.BORDER_FOR_DIALOGS, flag=wx.ALL | wx.EXPAND, proportion=1)
 		self.SetSizer(main)
 		main.Fit(self)
 		self.CentreOnScreen()
 		{"title": self.titleCtrl, "group": self.groupCtrl, "text": self.textCtrl}.get(focus, self.titleCtrl).SetFocus()
+
+	def onCharHook(self, evt):
+		if evt.GetKeyCode() in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER) and evt.ControlDown() and not evt.AltDown() and not evt.ShiftDown():
+			self.onOk(None)
+		else:
+			evt.Skip()
 
 	def onOk(self, evt):
 		text = self.textCtrl.GetValue()
@@ -139,6 +169,8 @@ class GroupsDialog(wx.Dialog):
 		self.list = helper.addLabeledControl(_("&Groups:"), wx.ListBox, size=(350, 200))
 		# The group to show in the library after this window closes (Enter on a group)
 		self.chosen = None
+		# Groups renamed or deleted here: {old name: new name, or None when deleted}
+		self.changed = {}
 		# Like the library window: the actions are in the context menu, only Close is a button
 		helper.addDialogDismissButtons(self.CreateButtonSizer(wx.CLOSE), separated=True)
 		self.Bind(wx.EVT_BUTTON, lambda evt: self.EndModal(wx.ID_CLOSE), id=wx.ID_CLOSE)
@@ -214,6 +246,7 @@ class GroupsDialog(wx.Dialog):
 			self.EndModal(wx.ID_OK)
 
 	def _askName(self, heading, value=""):
+		# Translators: Label of the field for the name of a group
 		with wx.TextEntryDialog(self, _("Name of the group:"), heading, value=value) as dialog:
 			if dialog.ShowModal() != wx.ID_OK:
 				return None
@@ -241,6 +274,7 @@ class GroupsDialog(wx.Dialog):
 		if name is None or name == old:
 			return
 		self.library.renameGroup(old, name)
+		self.changed[old] = self.library.findGroup(name)
 		self.plugin.scheduleSave()
 		self.refresh(select=self.library.findGroup(name))
 		self.list.SetFocus()
@@ -255,6 +289,7 @@ class GroupsDialog(wx.Dialog):
 		if not _confirm(self, message, _("Delete group")):
 			return
 		self.library.deleteGroup(group)
+		self.changed[group] = None
 		self.plugin.scheduleSave()
 		self.refresh()
 		self.list.SetFocus()
@@ -274,6 +309,8 @@ class LibraryDialog(wx.Dialog):
 		self.shown = []
 		self.views = []
 		self._refreshTimer = None
+		# Copied text arrived while the window was in the background: show it when the window comes back
+		self._stale = False
 		main = wx.BoxSizer(wx.VERTICAL)
 		helper = guiHelper.BoxSizerHelper(self, orientation=wx.VERTICAL)
 
@@ -285,6 +322,7 @@ class LibraryDialog(wx.Dialog):
 		self.list = helper.addLabeledControl(_("&Items:"), wx.ListBox, size=(600, 260), style=wx.LB_SINGLE)
 		# Translators: Label of the field that shows the whole text of the selected item
 		self.preview = helper.addLabeledControl(_("&Full text:"), wx.TextCtrl, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2, size=(600, 120))
+		useIndicFont(self.preview)
 
 		# All actions are in the context menu of the list (Applications key or Shift+F10) and have keys of their
 		# own. The window has only the Close button
@@ -306,11 +344,35 @@ class LibraryDialog(wx.Dialog):
 		self.closeButton.Bind(wx.EVT_BUTTON, lambda evt: self.Close())
 		self.Bind(wx.EVT_CHAR_HOOK, self.onCharHook)
 		self.Bind(wx.EVT_CLOSE, self.onClose)
+		self.Bind(wx.EVT_ACTIVATE, self.onActivate)
 
 		self.fillViews(select=group)
 		self.refresh()
 		self.CentreOnScreen()
 		self.list.SetFocus()
+		if not self.library.items:
+			# An empty list says nothing by itself
+			# Translators: Spoken when the library window opens and there is nothing in it yet
+			wx.CallLater(500, ui.message, _("The library is empty. Copy some text, or press Control+N to type a new item."))
+
+	def libraryChanged(self):
+		"""Text was copied or saved from outside the window"""
+		if self.IsActive():
+			self.fillViews()
+			self.refresh(keepId=self._selectedId())
+		else:
+			self._stale = True
+
+	def onActivate(self, evt):
+		if evt.GetActive() and self._stale:
+			self._stale = False
+			self.fillViews()
+			self.refresh(keepId=self._selectedId())
+		evt.Skip()
+
+	def _selectedId(self):
+		item = self._selection(quiet=True)
+		return item["id"] if item is not None else None
 
 	# ------------------------------------------------------------------
 	# Showing the items
@@ -327,12 +389,13 @@ class LibraryDialog(wx.Dialog):
 		if select is False:
 			select = self.currentGroup
 		self.views = [None, HISTORY] + list(self.library.groups)
+		counts = self.library.counts()
 		# Translators: An item of the list "Show". {count} is the number of items
 		labels = [_("All items ({count})").format(count=len(self.library.items))]
 		# Translators: An item of the list "Show". {count} is the number of items
-		labels.append(_("History ({count})").format(count=self.library.countIn(HISTORY)))
+		labels.append(_("History ({count})").format(count=counts.get(HISTORY, 0)))
 		for group in self.library.groups:
-			labels.append(f"{group} ({self.library.countIn(group)})")
+			labels.append(f"{group} ({counts.get(group, 0)})")
 		self.viewChoice.Set(labels)
 		self.viewChoice.SetSelection(self.views.index(select) if select in self.views else 0)
 
@@ -364,7 +427,14 @@ class LibraryDialog(wx.Dialog):
 
 	def updatePreview(self):
 		item = self._selection(quiet=True)
-		self.preview.SetValue(item["text"] if item is not None else "")
+		text = item["text"] if item is not None else ""
+		if len(text) > PREVIEW_CHARS:
+			# Translators: Added at the end of the Full text field when the item is too long to show all of it.
+			# {count} is the number of characters not shown
+			text = text[:PREVIEW_CHARS] + "\n\n" + _("... {count} more characters. Press Space in the list to hear the whole text.").format(count=len(text) - PREVIEW_CHARS)
+		# ChangeValue: no text event, and the same text is not laid out again
+		if self.preview.GetValue() != text:
+			self.preview.ChangeValue(text)
 
 	def onSearchText(self, evt):
 		# Wait until the user stops typing, then show and announce the result
@@ -388,7 +458,10 @@ class LibraryDialog(wx.Dialog):
 	def onListChar(self, evt):
 		"""Typing letters in the list starts a search with them"""
 		key = evt.GetUnicodeKey()
-		if key != wx.WXK_NONE and key >= 32 and not evt.ControlDown() and not evt.AltDown() and chr(key) != " ":
+		# Control and Alt together are AltGr, which types letters on Indian and European keyboard layouts
+		altGr = evt.ControlDown() and evt.AltDown()
+		plainOrAltGr = altGr or (not evt.ControlDown() and not evt.AltDown())
+		if key != wx.WXK_NONE and key >= 32 and plainOrAltGr and chr(key) != " ":
 			self.searchCtrl.SetFocus()
 			self.searchCtrl.AppendText(chr(key))
 		else:
@@ -431,6 +504,8 @@ class LibraryDialog(wx.Dialog):
 			self.onReadText(None)
 		elif inList and key == wx.WXK_DELETE and plain:
 			self.onDelete(None)
+		elif inList and key == wx.WXK_DELETE and shift and not evt.ControlDown() and not evt.AltDown():
+			self.onDeleteShown(None)
 		elif inList and key == wx.WXK_F2 and plain:
 			self.onEdit(None)
 		elif inList and control and key == ord("C"):
@@ -466,7 +541,7 @@ class LibraryDialog(wx.Dialog):
 			# Translators: An item of the context menu of the list
 			self._addItem(menu, _("&Copy\tCtrl+C"), self.onCopy)
 			# Translators: An item of the context menu: add the item's text to the end of the clipboard
-			self._addItem(menu, _("&Add to the clipboard\tCtrl+Shift+C"), self.onAppendToClipboard)
+			self._addItem(menu, _("Add to the clip&board\tCtrl+Shift+C"), self.onAppendToClipboard)
 			# Translators: An item of the context menu: speak the whole text of the item
 			self._addItem(menu, _("&Read the full text\tSpace"), self.onReadText)
 			# Translators: An item of the context menu: speak when and where the item was copied
@@ -478,6 +553,9 @@ class LibraryDialog(wx.Dialog):
 			self._addItem(menu, _("&Edit...\tF2"), self.onEdit)
 			# Translators: An item of the context menu of the list
 			self._addItem(menu, _("&Delete\tDelete"), self.onDelete)
+		if self.shown:
+			# Translators: An item of the context menu: delete every item that the list shows
+			self._addItem(menu, _("Delete all &shown items...\tShift+Delete"), self.onDeleteShown)
 		# Translators: An item of the context menu: bring back the item deleted last
 		self._addItem(menu, _("&Undo delete\tCtrl+Z"), self.onUndoDelete, enabled=self._lastDeleted is not None)
 		menu.AppendSeparator()
@@ -552,12 +630,18 @@ class LibraryDialog(wx.Dialog):
 			# Translators: Spoken when there is nothing to undo
 			ui.message(_("Nothing to undo"))
 			return
-		item, position = self._lastDeleted
+		deleted = self._lastDeleted
 		self._lastDeleted = None
-		self.library.restore(item, position)
-		# Translators: Spoken after a deleted item was brought back
-		ui.message(_("Item restored"))
-		self._afterChange(keepId=item["id"])
+		# In the order of their old places, so that each comes back where it was
+		for item, position in sorted(deleted, key=lambda pair: pair[1]):
+			self.library.restore(item, position)
+		if len(deleted) == 1:
+			# Translators: Spoken after a deleted item was brought back
+			ui.message(_("Item restored"))
+		else:
+			# Translators: Spoken after several deleted items were brought back
+			ui.message(_("{count} items restored").format(count=len(deleted)))
+		self._afterChange(keepId=deleted[0][0]["id"])
 
 	def _afterChange(self, keepId=None, index=None):
 		self.plugin.scheduleSave()
@@ -618,16 +702,42 @@ class LibraryDialog(wx.Dialog):
 			if not _confirm(self, message, _("Delete item")):
 				return
 		index = self.list.GetSelection()
-		self._lastDeleted = (item, self.library.items.index(item))
+		self._lastDeleted = self._positions([item])
 		self.library.delete([item])
 		# Translators: Spoken after an item was deleted
 		ui.message(_("Deleted. Control+Z brings it back."))
 		self._afterChange(index=index)
 
+	def _positions(self, items):
+		"""(item, its place in the library) for each item, so that undo can put them back"""
+		place = {id(item): index for index, item in enumerate(self.library.items)}
+		return [(item, place[id(item)]) for item in items if id(item) in place]
+
+	def onDeleteShown(self, evt):
+		items = list(self.shown)
+		if not items:
+			ui.message(_("No items"))
+			return
+		# Translators: Asked before every item that the list shows is deleted. {count} is their number
+		message = _("Delete all {count} items that the list shows? Control+Z brings them back.").format(count=len(items))
+		# Translators: Title of the question before the shown items are deleted
+		if not _confirm(self, message, _("Delete items")):
+			return
+		self._lastDeleted = self._positions(items)
+		self.library.delete(items)
+		# Translators: Spoken after several items were deleted
+		ui.message(_("{count} items deleted. Control+Z brings them back.").format(count=len(items)))
+		self._afterChange()
+
 	def onGroups(self, evt):
+		current = self.currentGroup
 		with GroupsDialog(self, self.plugin) as dialog:
 			dialog.ShowModal()
 			chosen = dialog.chosen
+			changed = dialog.changed
+		if not chosen and current in changed:
+			# The group that was shown was renamed (keep showing it) or deleted (show everything)
+			chosen = changed[current]
 		self.fillViews(select=chosen if chosen else False)
 		self.refresh(announce=bool(chosen))
 		self.list.SetFocus()
@@ -712,20 +822,20 @@ class ClipLibrarySettingsPanel(SettingsPanel):
 		self.recordCheck = helper.addItem(wx.CheckBox(self, label=_("&Record copied text in the history")))
 		self.recordCheck.SetValue(section["recordHistory"])
 		# Translators: A setting of Clip Library
+		self.ignoreCtrl = helper.addLabeledControl(_("Do not record text copied in these &programs (names separated by commas):"), wx.TextCtrl, value=section["ignoredApps"])
+		# Translators: A setting of Clip Library
 		self.sizeCtrl = helper.addLabeledControl(_("Number of items to keep in the &history:"), nvdaControls.SelectOnFocusSpinCtrl, min=10, max=10000, initial=section["historySize"])
 		# Translators: A setting of Clip Library
 		self.keepCheck = helper.addItem(wx.CheckBox(self, label=_("&Keep the history when NVDA restarts")))
 		self.keepCheck.SetValue(section["keepHistory"])
 		# Translators: A setting of Clip Library
-		self.restoreCheck = helper.addItem(wx.CheckBox(self, label=_("After pasting, put back what was on the clip&board before")))
+		self.restoreCheck = helper.addItem(wx.CheckBox(self, label=_("After pasting, put back the text that was on the clip&board before")))
 		self.restoreCheck.SetValue(section["restoreClipboard"])
 		# Translators: A setting of Clip Library
 		self.confirmCheck = helper.addItem(wx.CheckBox(self, label=_("Ask before &deleting an item")))
 		self.confirmCheck.SetValue(section["confirmDelete"])
 		# Translators: A setting of Clip Library
 		self.charsCtrl = helper.addLabeledControl(_("Characters of each item shown in the &list:"), nvdaControls.SelectOnFocusSpinCtrl, min=20, max=2000, initial=section["displayChars"])
-		# Translators: A setting of Clip Library
-		self.ignoreCtrl = helper.addLabeledControl(_("Do not record text copied in these &programs (names separated by commas):"), wx.TextCtrl, value=section["ignoredApps"])
 
 	def onSave(self):
 		section = conf()
